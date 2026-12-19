@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=versionhistory
+X-Python-2-Compatible=false
+Name=Version History
+Comment=Keeps versions of your paintings on this computer each time you save
