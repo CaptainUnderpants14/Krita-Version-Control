@@ -19,7 +19,7 @@ It works like Git's storage, adapted to how Krita saves pixels: a version stores
 
 ## Install
 
-Works with Krita 5.x on macOS and Windows (tested on Krita 5.3.5 on macOS; see [limits](#limits-and-what-has-not-been-tested) for Windows).
+Works with Krita 5.x on macOS and Windows (tested on Krita 5.3.5 on both).
 
 1. In Krita, choose **Tools > Scripts > Import Python Plugin from File…** and pick `VersionHistory.zip`.
 2. Say yes when Krita offers to enable it, or enable **Version History** under **Settings > Configure Krita > Python Plugin Manager** (on macOS: **Krita > Preferences**).
@@ -99,6 +99,8 @@ Each painting gets a random ID, stored inside the `.kra` file itself, so its his
 **Delete** removes the versions, then every stored piece that no remaining version of any painting uses, and shrinks the database file.
 
 ## What it was tested on
+
+It was tested twice with the same kind of painting session: first on macOS, then on Windows. The macOS run comes first; the [Windows run](#on-windows) follows it.
 
 ### Environment
 
@@ -205,9 +207,126 @@ Every save of the session:
 | 57 | Erase and redraw a small part | 35 KB | 57.7 MB |
 | 58 | Final touch-up | 18 KB | 57.7 MB |
 
+### On Windows
+
+The same kind of session was then run on a Windows PC, with the plugin installed from `VersionHistory.zip` through **Tools > Scripts > Import Python Plugin from File…** and the panel docked in the right sidebar.
+
+| | |
+|---|---|
+| Krita | 5.3.5 (official Windows x64 build) |
+| Python / Qt binding | 3.13.5 / PyQt5 5.15.11 (the ones bundled with Krita) |
+| Computer | A PC with Windows 11 (build 26300) |
+| Date | 20 December 2026 |
+
+The session was a little heavier than the macOS one. Strokes were curved, with pressure that swells and tapers like a hand's, and included a drawn figure (head, body, limbs) that was sketched, cleaned up and inked. It also added pixel art, the pixelize brush and the pixelize filter.
+
+| Parameter | Value |
+|---|---|
+| Canvas | 4000 × 3000 px, 300 ppi, RGBA 8-bit |
+| Layers | 43 at the end: 34 paint layers, 5 groups, 1 vector layer, 3 transparency masks |
+| Brushes (Krita's default presets) | The 18 used on macOS, plus Pixel Art, Pixel Art Dithering and Blender Pixelize |
+| File name | `Session painting é.kra`, with a space and a non-ASCII letter on purpose |
+| Saves | 62 (60 normal saves, 1 save with no changes, 1 named **Save Version…**) |
+
+| | |
+|---|---|
+| Finished painting (`.kra`) | 72.2 MB |
+| All 61 versions together | 65.2 MB |
+| History file on disk | 76.9 MB (18% larger than its contents) |
+| Keeping 61 full copies instead | 2,597 MB |
+| Typical version | 131 KB (median); 29 were under 100 KB, 41 under 500 KB |
+| Largest versions | 7 were over 2 MB, the largest 10.69 MB (soft brushes covering the whole canvas) |
+| A touch-up of a few strokes | 2–17 KB with small brushes, 35–37 KB with an airbrush or blender |
+| Plugin's work per save | 0.024 s typically (median), 0.067 s on average, 0.59 s at most (in the background). The slowest were saves that added, deleted, duplicated or merged a layer (0.2–0.6 s). |
+| Krita's own save, for comparison | 1.2–5.0 s |
+| Opening an old version | 0.3–3.4 s (0.03–0.4 s to rebuild the file, the rest is Krita opening it) |
+| Panel refresh with 60 versions | 0.022 s |
+| Correctness | 6 versions from across the session were reopened and compared with the original pixel for pixel; all were identical, with all layers present |
+| Deleting | Deleting every version shrank the history file from 72.0 MB back to 0.18 MB, its size before the test |
+
+Every save of the Windows session:
+
+| # | What was done | Version added | Painting file |
+|---|---|---|---|
+| 1 | New file: 34 empty paint layers, groups, masks, a vector layer | 47 KB | 0.6 MB |
+| 2 | Construction lines (pencil) | 1.25 MB | 2.6 MB |
+| 3 | Rough sketch: 20 pencil strokes | 310 KB | 3.1 MB |
+| 4 | Rough sketch: 20 more strokes | 357 KB | 3.5 MB |
+| 5 | Rough sketch: 8 strokes on the head | 53 KB | 3.6 MB |
+| 6 | One short pencil stroke | 9 KB | 3.6 MB |
+| 7 | Erase part of the sketch | 12 KB | 3.6 MB |
+| 8 | Clean sketch: 25 strokes | 806 KB | 4.7 MB |
+| 9 | Charcoal background sketch | 1.08 MB | 7.0 MB |
+| 10 | Ink lines: figure outline + 15 curves | 391 KB | 7.5 MB |
+| 11 | Ink lines: 15 more | 295 KB | 7.9 MB |
+| 12 | Ink details: 30 small strokes | 49 KB | 7.9 MB |
+| 13 | Hatching | 70 KB | 8.1 MB |
+| 14 | One ink stroke | 13 KB | 8.1 MB |
+| 15 | Flat colours: skin | 72 KB | 8.1 MB |
+| 16 | Flat colours: hair | 67 KB | 8.2 MB |
+| 17 | Flat colours: clothes | 230 KB | 8.5 MB |
+| 18 | Flat colours: props | 422 KB | 9.5 MB |
+| 19 | Sky: airbrush gradient | 4.43 MB | 15.9 MB |
+| 20 | Sky: second colour | 7.94 MB | 20.9 MB |
+| 21 | Clouds (wet brush) | 1.25 MB | 22.8 MB |
+| 22 | Far hills (dry bristles) | 2.09 MB | 26.6 MB |
+| 23 | Mid ground (bristles) | 1.02 MB | 28.8 MB |
+| 24 | Ground texture (chalk) | 1.15 MB | 31.0 MB |
+| 25 | Fog (water brush) | 892 KB | 32.1 MB |
+| 26 | Shading: multiply layer | 835 KB | 32.9 MB |
+| 27 | Shading: second pass | 253 KB | 33.1 MB |
+| 28 | Light: screen layer | 1.04 MB | 34.4 MB |
+| 29 | Soft light + overlay tint | 10.69 MB | 46.5 MB |
+| 30 | Paint on the blend layer | 1.35 MB | 48.3 MB |
+| 31 | Blend with the blender brush | 895 KB | 48.6 MB |
+| 32 | Smear a small area | 81 KB | 48.6 MB |
+| 33 | Glow + rim light | 539 KB | 49.2 MB |
+| 34 | Highlights: 12 small strokes | 45 KB | 49.3 MB |
+| 35 | Deep shadows | 492 KB | 50.1 MB |
+| 36 | Grain texture | 10.15 MB | 60.3 MB |
+| 37 | Vignette | 5.98 MB | 66.3 MB |
+| 38 | Colour grade layer | 6.09 MB | 73.2 MB |
+| 39 | Sparks and dust | 36 KB | 73.3 MB |
+| 40 | Pixel art: two sprites (pixel brush) | 118 KB | 73.3 MB |
+| 41 | Pixel art: dithered shading | 74 KB | 73.3 MB |
+| 42 | Pixelize brush over painted area | 294 KB | 73.1 MB |
+| 43 | Pixelize filter on part of a layer | 99 KB | 72.7 MB |
+| 44 | Touch-up 1: 3 strokes with pencil | 15 KB | 72.8 MB |
+| 45 | Touch-up 2: 3 strokes with ink | 13 KB | 72.8 MB |
+| 46 | Touch-up 3: 3 strokes with basic | 17 KB | 72.8 MB |
+| 47 | Touch-up 4: 3 strokes with airbrush | 37 KB | 72.8 MB |
+| 48 | Touch-up 5: 3 strokes with eraser | 2 KB | 72.8 MB |
+| 49 | Touch-up 6: 3 strokes with blender | 35 KB | 72.8 MB |
+| 50 | Save with no changes | no new version | 72.8 MB |
+| 51 | Save Version… (named, no file save) | 8 KB | 72.8 MB |
+| 52 | Only layer settings changed | 40 KB | 72.7 MB |
+| 53 | Touch-up on 5 layers at once | 42 KB | 72.7 MB |
+| 54 | Duplicate a painted layer | 35 KB | 73.0 MB |
+| 55 | Move a layer by 37 x 21 px | 35 KB | 73.0 MB |
+| 56 | New layer + 10 strokes | 131 KB | 73.1 MB |
+| 57 | Delete a layer | 41 KB | 71.6 MB |
+| 58 | Blur filter on one full layer | 1.05 MB | 72.2 MB |
+| 59 | Merge two shading layers | 290 KB | 72.3 MB |
+| 60 | Soften an edge with the blur brush | 36 KB | 72.2 MB |
+| 61 | Erase and redraw a small part | 26 KB | 72.2 MB |
+| 62 | Final touch-up | 12 KB | 72.2 MB |
+
+After the session, these were checked in the same Krita window:
+
+| Check | Result |
+|---|---|
+| The panel's buttons, clicked by hand | **Save Version…** on an unchanged painting named the latest version (shown in bold) without adding one. **Rename…** renamed a version. **Open** opened a version in a new unsaved tab and left the painting alone. **Delete…** asked first, then removed one version (61 → 60). **Clean Up…** answered that there was nothing to clean up, as every version was from the last 24 hours. |
+| Strokes drawn with the mouse, then Ctrl+S | Two saves added two versions. A third Ctrl+S with nothing changed added none. |
+| Export to PNG, and export of a `.kra` copy | No version added. |
+| Clean Up with old versions | The versions' dates were set back in the database to spread them over 80 days. Clean Up then removed 27 of 61, kept both named versions and the latest, and the latest still opened with all 43 layers. |
+| Save As to a new file | The copy kept the same history, and its save was added to it. |
+| Renaming and moving the file | The file was renamed, moved to another folder and opened with a different spelling of its path (forward slashes, different letter case). All 35 versions were listed, and the next save joined the same history. |
+| Five saves in a row from a script, with no pause | All five saves succeeded and no error was shown, so the plugin never kept the file from Krita. One version was recorded, holding the final state: a script keeps the plugin from running until it stops, so the plugin only saw the last save. |
+| Save, then quit at once | The version was recorded while Krita closed, and it restored to a valid file afterwards. |
+
 ### What the test changed in the plugin
 
-The first run of the session showed three things, which were then fixed and measured again in a second run (the numbers above):
+The first run of the macOS session showed three things, which were then fixed and measured again in a second run (the numbers above):
 
 | | First run | After |
 |---|---|---|
@@ -219,17 +338,16 @@ Earlier, on a synthetic 130 MB painting, reading only what changed cut the plugi
 
 ### Automated tests
 
-- **27 unit tests** of the storage (`tests/test_store.py`): exact restore of every version, reordered tiles, renamed files, damaged or half-written files, deletion and freeing space, two programs writing at once, Windows path spelling, and upgrading a history made by the first release.
-- **26 end-to-end checks** run inside Krita 5.3.5's own script runner: save, save without changes, small edit, named version, restore of three versions pixel for pixel (with groups, a vector layer and a mask), rename and reopen, the panel, and deletion.
+- **27 unit tests** of the storage (`tests/test_store.py`), which pass on macOS and on Windows (Python 3.14.5): exact restore of every version, reordered tiles, renamed files, damaged or half-written files, deletion and freeing space, two programs writing at once, Windows path spelling, and upgrading a history made by the first release.
+- **26 end-to-end checks** run inside Krita 5.3.5's own script runner on macOS: save, save without changes, small edit, named version, restore of three versions pixel for pixel (with groups, a vector layer and a mask), rename and reopen, the panel, and deletion.
 - **Old and new versions of the plugin** were run in turn on the same history and both restored every version identically.
 
 ## Limits and what has not been tested
 
-- **Not run on Windows.** The official Windows build of Krita 5.3.5 contains everything the plugin uses, and the file handling was written for Windows (path spelling, not holding the file open), but nobody has run it on a Windows PC yet. Try it there on a copy of a painting first.
 - **It is not a backup.** The history is on the same disk as your paintings. If the disk fails, or Krita's data folder is deleted, the history is gone.
 - **Deleting a painting's file does not delete its versions.** The panel only shows the history of an open painting, so delete a painting's versions before deleting its file.
 - **The history stays on one computer.** Sending someone a `.kra` does not send its versions.
-- **The test strokes were generated by a script**, as straight segments with varying pressure through Krita's brush engines. A hand with a tablet will produce different sizes, though the pattern (size follows the area painted) should hold.
+- **Nearly all test strokes were generated by a script** through Krita's brush engines: straight segments with varying pressure on macOS, curved strokes with tapering pressure on Windows, where a few more were drawn with the mouse. A hand with a tablet will produce different sizes, though the pattern (size follows the area painted) held on both.
 - **Not tested:** animation, 16-bit and CMYK paintings, file layers and other content stored outside the `.kra`, canvases much larger than 4000 × 3000, Linux, and Krita 6.
 - **Whole-canvas changes are as large as the painting.** Resizing, rotating, or adjusting every layer changes every tile, so that version stores nearly everything again.
 

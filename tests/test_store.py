@@ -42,7 +42,9 @@ class StoreTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
         self.store = store.HistoryStore(self.dir / "history" / "history.db")
-        self.addCleanup(self.store.close)
+        # Whichever store the test ends with: Windows can't delete the folder
+        # while a reopened one still holds the database.
+        self.addCleanup(lambda: self.store.close())
         self.kra = self.dir / "art.kra"
         self.layers = [make_layer(), make_layer()]
 
